@@ -1,0 +1,3 @@
+Three terminals: 2290 profiles, 192655 admissible pairs.
+Refined residual tests: 1713 pairs, 1481 passed the covering-terminal residual check.
+PASS: all remaining seventeen-point cases.

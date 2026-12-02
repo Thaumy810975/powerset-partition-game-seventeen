@@ -1,0 +1,318 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The seventeen-point case of Wiesner's powerset partition game},pdfauthor={Zhang Weizhi}}
+\newtheorem{theorem}{Theorem}
+\title{The seventeen-point case of Wiesner's powerset partition game}
+\author{Zhang Weizhi\\Capital Medical University}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We verify Wiesner's powerset partition game on seventeen points for
+every block count. A uniform intersection bound treats covers by four reachable terminal sets, and a finite covering bound treats larger covers. An exact C++ certificate checks the remaining 2290 types of three-terminal covers using information from the residual sets of long prefixes.
+\end{abstract}
+
+\section{Game and preliminary bounds}
+
+The nonempty subsets of an $n$-point set $V$ are partitioned
+into $m$ nonempty blocks. A play starts by choosing any point.
+A block is active if one of its members meets the chosen set.
+Each later move selects a point from a member of an active block
+that is disjoint from the chosen set. A play ends when no move is
+possible. Wiesner asks whether some terminal play activates
+at least $\lceil m/2\rceil$ blocks~\cite{wiesner}.
+
+\begin{theorem}
+The target is attainable for every partition on seventeen points,
+hence also for every nonempty ground set of size at most seventeen
+by the previous result for smaller ground sets~\cite{sixteen}.
+\end{theorem}
+
+Hereafter $n=17$ and $N=2^{17}-1$. Let $U(S)$ be the union of the
+block containing the nonempty member $S$ and let
+$W^\circ=\sum_{S\ne\varnothing}|U(S)\setminus S|$.
+At most $m$ members are at distance zero from their union. At most
+$17m$ are at distance one, since each arises by deleting one point.
+Thus $W^\circ\ge N-m$ and $W^\circ\ge2N-19m$.
+After a prefix of length $k$, each inactive block has a different
+nonempty member among the unchosen points, so $T_k=2^{18-k}-2$
+blocks suffice for this prefix to reach the target.
+
+Let $\mathcal F_x=\{S\ne\varnothing:x\in U(S)\setminus S\}$.
+It consists of possible witnesses for moves after starting at $x$.
+A family shatters $T$ if its intersections with $T$ realize all subsets
+of $T$. Its size is at most the number of shattered sets by the
+two-layer induction in the earlier note~\cite[Section 2]{fifteen}.
+If $\mathcal F_x$ shatters $T$, its singleton traces let us select
+$T$ after $x$, because each witness avoids earlier selected points
+and its block is active from the start. Its empty trace is also
+a nonempty witness disjoint from the whole prefix, so we can
+make one more move. Every reachable prefix can be completed to a
+terminal play since each move adds a point. Thus when no $k$-point
+prefix is reachable, all shattered pairs $(x,T)$ have $|T|\le k-3$
+and $W^\circ\le17\sum_{j=0}^{k-3}\binom{16}{j}$.
+
+\section{At least 1022 blocks}
+
+For $m\ge T_2=65534$, either all blocks are singleton families,
+so the start activates $2^{16}$ blocks, or some block has
+distinct members $A,B$ ordered with $A\setminus B\ne\varnothing$.
+Starting in $A\setminus B$ lets one move to a point of $B$,
+giving the required two-point prefix. For each interval
+$T_k\le m<T_{k-1}$ below, the lower bound on $W^\circ$ is the
+larger of $N-m$ and $2N-19m$ at $m=T_{k-1}-1$. It is larger than
+the upper bound for a missing $k$-point prefix.
+\[
+\begin{array}{c|r|r|r}
+ k & m & \text{lower bound} & \text{upper bound if no prefix of length } k\\\hline
+3&32766\text{--}65533&65538&17\\
+4&16382\text{--}32765&98306&289\\
+5&8190\text{--}16381&114690&2329\\
+6&4094\text{--}8189&122882&11849\\
+7&2046\text{--}4093&184375&42789\\
+8&1022\text{--}2045&223287&117045
+\end{array}
+\]
+This gives the target for all $m\ge1022$.
+
+\section{Covers by four or more terminals}
+
+Let $q$ be the least number of reachable terminal sets covering $V$.
+Such a cover exists because every point can be chosen first and
+each play can end. If $q\le2$, every block is active at one of the
+covering terminals, so their scores sum to at least $m$ and some
+terminal attains the target. Suppose instead that no terminal
+attains the target, that $m\le1021$, and that $q\ge3$.
+Write $t=\lfloor(m-1)/2\rfloor$ for the ceiling on every score.
+
+Let $\mathcal D$ be the downward closure of the reachable prefixes,
+that is, all subsets of reachable prefixes. Its union is $V$, and
+fewer than $q$ of its members cannot cover $V$ because each can be
+extended to a reachable terminal. Each shattered pair maps
+injectively to a member of $\mathcal D$ with a marked start. Therefore
+$W^\circ\le\sum_{P\in\mathcal D}|P|\le |\mathcal D|\log_2|\mathcal D|/2$,
+where the rank-sum inequality is proved in the previous note~\cite[Lemma 2]{fifteen}.
+
+If $q\ge5$, Brace--Daykin's covering theorem~\cite{bd} applies
+with cover size four and gives $|\mathcal D|\le6\cdot 2^{12}=24576<2^{15}$.
+This implies $W^\circ<184320$, whereas $W^\circ\ge2N-19\cdot1021=242743$.
+
+For $q=4$, the same theorem with cover size three gives
+$|\mathcal D|\le5\cdot 2^{13}=40960<2^{31/2}$, so $W^\circ<317440$.
+In a minimum terminal cover each terminal has a private point,
+since removing a terminal with none preserves the cover.
+A block's signature $I$ consists of the covering terminals
+meeting its members. All members have the same signature:
+a terminal meeting one and missing another could otherwise make
+another move. Its union size $s$ is at most $17-4+|I|$, because
+each missing label supplies a distinct omitted private point.
+Across all blocks $\sum |I|\le 4t$, since the sum counts the
+covering terminals' active blocks.
+
+A block with union size $s$ loses at most
+$3+2s+\binom{s}{2}$ from the baseline of three witnesses per member:
+there are at most $\binom{s}{j}$ members at distance $j=0,1,2$.
+This function is increasing, has value $122$ at $s=14$, and
+has successive increments $s+2\le18$ for $14\le s\le16$.
+It is therefore at most $122+18(|I|-1)$. For $m\le509$,
+\[
+W^\circ\ge 3N-122m-18(4t-m)\ge 3N-140m+36\ge321989,
+\]
+using $4t\le2m-2$. This contradicts the rank-sum upper bound.
+
+For $510\le m\le1021$, a nine-point prefix suffices. All shattered
+pairs thus have $d=|T|\le6$. At each $d$ let $Q=V\setminus(\{x\}\cup T)$
+range over residuals of shattered pairs, all of size $s=16-d$.
+Every three residuals have a common point since the three
+corresponding prefixes cannot cover $V$. The Frankl--Tokushige
+intersection bound, applied with three copies of the same
+family, gives at most $\binom{16}{s-1}$ residuals when $3s\le34$~\cite[Theorem 1.1]{frankl}.
+The hypothesis holds at $d=5,6$. Each residual can have at most
+$d+1$ marked starts, since its complement determines $\{x\}\cup T$.
+At $0\le d\le4$ the unrestricted number of pairs is
+$17\binom{16}{d}$. Altogether
+\[
+ W^\circ\le17\sum_{d=0}^4\binom{16}{d}
+          +6\binom{16}{10}+7\binom{16}{9}=170917,
+\]
+contrary to $W^\circ\ge242743$. This settles $q=4$.
+
+\section{Covers by three terminals}
+
+For $q=3$ we use the three-terminal proof and verifier from the
+fifteen-point case~\cite[Sections 4.2 and 4.3]{fifteen}, with the changed
+dimension and block-count range specified below. We recall the bounds
+to state exactly what the certificate checks.
+
+Each nonempty signature occurs, since the private points can realize
+each one. There are seven base blocks, one for each signature,
+of which four are active at each covering terminal. The
+$E=m-7$ extra blocks have at most $c=t-4$ at each terminal,
+so $E\le3c$. This gives $m\ge13$ because $3t-m\ge5$ and
+$t\le(m-1)/2$. If $a_i$ counts the blocks with singleton signature
+$\{i\}$, the other two terminals have combined score at least
+$m-a_i+2$, with the $2$ coming from the signatures containing both
+other labels. Hence $a_i\ge m+2-2t\ge3$. Those members are subsets
+of points belonging only to terminal $i$, so there are at least
+two such points for each label.
+
+Fix two points of each singleton type and enumerate the multiset
+of the eleven remaining nonempty types, up to permuting the three
+labels. For the identity there are $\binom{17}{6}=12376$ multisets.
+A transposition fixes three types and exchanges two pairs, giving
+the coefficient $448$ of $x^{11}$ in $(1-x)^{-3}(1-x^2)^{-2}$.
+A three-cycle fixes one type and gives two cycles of length three,
+giving the coefficient $10$ in $(1-x)^{-1}(1-x^3)^{-2}$.
+By Burnside the count is $(12376+3\cdot448+2\cdot10)/6=2290$.
+
+For each profile and $13\le m\le1021$, choose the least $k$ with
+$m\ge T_k$. Profiles with a covering terminal of size at least $k$
+are already successful. For a start $x$, a shattered set $T$
+must have size at most $k-3$. Also it cannot contain
+$J_i\setminus\{x\}$ for any covering terminal $J_i$ containing
+$x$, because all witnesses for $x$ intersect that terminal.
+The verifier counts the pairs $(x,T)$ meeting these necessary
+conditions by inclusion--exclusion. For fixed $d=|T|$ with
+$2(16-d)\le17$, it caps the bound by
+$(d+1)\binom{16}{15-d}$ using Erd\H{o}s--Ko--Rado~\cite{ekr} on the
+pairwise intersecting residuals. The proof of pairwise intersection
+is that two reachable prefixes cannot cover $V$ when $q=3$.
+The complementary pair bound $|\mathcal D|\le2^{16}$ also
+gives $W^\circ\le16\cdot 2^{15}$ by the rank-sum inequality.
+
+For the lower bound, the verifier counts by inclusion--exclusion
+the members of each signature $I$ according to their distance
+from the largest member $V_I=\{x:\tau(x)\subseteq I\}$,
+where $\tau(x)$ is the set of covering terminals containing $x$.
+The base block containing $V_I$ has union $V_I$.
+If $C_I$ is the number of members with signature $I$ and $e_I$
+the number of extra blocks, each $e_I\le\min(C_I-1,c)$, and
+$\sum_I (|I|-1)e_I\le3c-E$ by summing the three terminal budgets.
+The verifier first screens the capacities using $E$,
+$c$ and the total cost $3c-E$. For each remaining pair it bounds
+the savings from the base distance sum by the two bounds from
+the previous proof~\cite[Section 4.3]{fifteen}.
+The first counts members within each distance threshold.
+The second uses Harris's inequality to bound the mean maximum
+saving by a recursion on the number and depths of extra block
+unions. The verifier computes both using integers, rounding the scaled
+mean upward. It also uses the refined bound from the fourteen-point
+proof~\cite[Section 5]{fourteen}, which retains the exact probability
+of containment in one deepest possible extra-block union. Each bound
+is on total savings with the indicated number of extra blocks.
+Let $G_I(e)$ be the minimum of these bounds for $e$ extra blocks. Finally, for each trial integer price~$\rho$,
+it subtracts $\rho(|I|-1)$ from each available increment
+in the savings bound for signature $I$. The true choice uses
+$E$ increments and is charged at most $\rho(3c-E)$. Thus the
+sum of the largest $E$ adjusted increments plus $\rho(3c-E)$
+bounds the total saving. Subtracting it from the base distance sum
+gives a lower bound on $W^\circ$. The same reasoning applies to nonnegative per-label prices, because each label has budget $c$.
+
+\section{Residual information for the three-terminal case}
+
+Let $k$ be the least sufficient prefix length for the given $m$.
+In a counterexample, every reachable prefix of length $k-1$ has
+a residual set $R$ of $r=18-k$ points. For each $I$, let $C_I(R)$
+be the number of nonempty subsets of $R$ of signature $I$ and
+$b_I(R)$ be the indicator of $V_I\subseteq R$. An inactive block
+has its entire union in $R$, so $b_I(R)$ identifies the inactive
+base blocks. Let $z_I$ be the number of inactive extra blocks
+of signature $I$, and put
+\[
+ K=m-t-\sum_I b_I(R),\qquad h=2^r-1-(m-t).
+\]
+Any actual $R$ has $h\ge0$ and $\sum_I z_I\ge K$. It also has
+$z_I\le \min(c,C_I(R)-b_I(R))$ because each inactive block
+uses a distinct member of $R$. If $K>0$ and a subset of labels
+$L$ is fixed, the $K$ cheapest slots with these capacities
+and prices $|I\cap L|$ must exist and cost at most $c|L|$.
+Indeed one may take any $K$ actual inactive extra blocks,
+whose combined price cannot exceed $c|L|$. The verifier applies
+this necessary test for all $L$.
+
+There is a further constraint when the residual has few unused
+members. Inactive blocks of signatures other than $I$ number at
+most $\sum_{J\ne I} C_J(R)$. At least $m-t$ blocks are inactive,
+so
+\[
+ z_I\ \ge\ z_I^{\min}=\max(0,C_I(R)-h-b_I(R)).
+\]
+Write $e'_I=e_I-z_I$ for the active extra blocks. Then
+$\sum_I e'_I\le E-\max(0,K)$, and their label and rank budgets
+are at most
+\[
+ c_i'=c-\sum_{I\ni i}z_I^{\min},\qquad
+ D'=D-\sum_I(|I|-1)z_I^{\min},\qquad D=3c-E.
+\]
+Moreover $e'_I\le C_I-1-z_I^{\min}$ by the capacity of signature $I$.
+
+The total saving due to the inactive extra blocks is bounded
+by $\sum_{\varnothing\ne S\subseteq R}(|V_{I(S)}|-|S|)$.
+For each such block with union $U$, its members are in $R$ and
+save $|V_{I(S)}|-|U|\le |V_{I(S)}|-|S|$ each. These members are
+distinct, and every summand over $R$ is nonnegative.
+To bound the active extra blocks' savings by $G_I(e'_I)$, merge
+all inactive extra groups of signature $I$ into its base block.
+The union of that base block remains $V_I$, and every active
+extra block is unchanged. This auxiliary partition has only
+$e'_I$ extra blocks of signature $I$, so the previously derived
+bound $G_I$ applies.
+
+For $\rho\ge0$, take the largest at most $E-\max(0,K)$ positive
+active increments after subtracting $\rho(|I|-1)$ from them, and
+add $\rho D'$. The lists stop at the limits on each $e'_I$
+implied by $c_i'$, $D'$, and $C_I-1-z_I^{\min}$. This bounds
+all possible active savings because the true selection uses
+at most the stated number of increments and pays at most
+$\rho D'$. Adding the upper bound on inactive savings and
+subtracting the sum from the total base distance gives a
+lower bound on $W^\circ$ conditional on $R$. The verifier
+discards $R$ when this exceeds the unconditional upper bound.
+The tests depend just on the multiplicities of point types
+in $R$, so any permutation within a type preserves them.
+
+Finally let $T$ be shattered from $x$ with $|T|=k-3$ and put
+$Q=V\setminus(\{x\}\cup T)$. Its empty trace gives a nonempty
+witness $S\subseteq Q$ meeting every $J_i$ that contains $x$.
+Any $y\in S$ can be selected next, so $Q\setminus\{y\}$ must pass
+the residual tests above. Accordingly the union of the types
+of all $y\in Q$ for which $Q\setminus\{y\}$ passes must include
+$\tau(x)$. For each $Q$, count the starts satisfying that
+condition and the earlier forbidden-containment tests.
+The $Q$ that come from true shattered pairs are pairwise
+intersecting, so when $2|Q|\le17$ the verifier retains
+at most the $\binom{16}{|Q|-1}$ largest such counts using
+Erd\H{o}s--Ko--Rado. For $2|Q|>17$ it sums all the counts.
+This bounds the top layer $|T|=k-3$, to which we add the
+earlier upper bound for sizes up to $k-4$.
+
+All 192,655 profile and block-count pairs admitted by the initial
+capacity tests are excluded. The rigorous analytic bounds cover
+every case outside the verifier's scope, proving the theorem.
+
+\section{Reproducibility and acknowledgments}
+
+Compile with \texttt{c++ -std=c++20 -O3 verify.cpp -o verify} and
+run \texttt{./verify}. Compare its output with \texttt{certificate.txt}.
+The program uses exact integers and the C++ standard library.
+Zhang Weizhi initiated
+and directed the project. OpenAI Codex developed the argument,
+adapted and ran the verifier, and drafted the materials.
+Independent human review has not been recorded.
+
+\begin{thebibliography}{9}
+\bibitem{wiesner} F. Wiesner, \emph{Improved conjecture about partitions of the powerset without the empty set}, MathOverflow question 455120, 2023. \href{https://mathoverflow.net/questions/455120}{Question}.
+\bibitem{fifteen} W. Zhang, \emph{The fifteen-point case and a sparse range for Wiesner's powerset partition game}, 2026. \href{https://github.com/Thaumy810975/powerset-partition-game-fifteen/tree/fe5dce751478b9744f6cf4455134ebb49492d9d7}{Proof and certificate}.
+\bibitem{sixteen} W. Zhang, \emph{The sixteen-point case of Wiesner's powerset partition game}, 2026. \href{https://github.com/Thaumy810975/powerset-partition-game-sixteen/tree/a7d9e75bcbe29aef9646d616e8a734f0a9ccef9f}{Proof and certificate}.
+\bibitem{fourteen} W. Zhang, \emph{The fourteen-point case of the powerset partition game}, 2026. \href{https://github.com/Thaumy810975/powerset-partition-game-fourteen/tree/36358632c6afc05950164a4bfaecbc353f1fc104}{Proof and certificate}.
+\bibitem{bd} A. Brace and D. E. Daykin, \emph{A finite set covering theorem}, Bulletin of the Australian Mathematical Society 5 (1971), 197--202. \href{https://doi.org/10.1017/S0004972700047067}{DOI}.
+\bibitem{frankl} P. Frankl and N. Tokushige, \emph{On $r$-cross intersecting families of sets}, Combinatorics, Probability and Computing 20 (2011), 749--752. \href{https://doi.org/10.1017/S0963548311000289}{DOI}.
+\bibitem{ekr} P. Erd\H{o}s, C. Ko and R. Rado, \emph{Intersection theorems for systems of finite sets}, Quarterly Journal of Mathematics 12 (1961), 313--320. \href{https://doi.org/10.1093/qmath/12.1.313}{DOI}.
+\end{thebibliography}
+\end{document}
